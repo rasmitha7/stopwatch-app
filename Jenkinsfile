@@ -3,11 +3,11 @@ pipeline {
 
     stages {
 
-        stage('Clone Code') {
-            steps {
-                git 'https://github.com/rasmitha7/stopwatch-app.git'
-            }
+       stage('Clone Code') {
+    steps {
+        git branch: 'main', url: 'https://github.com/rasmitha7/stopwatch-app.git'
         }
+    }
 
         stage('Build Docker Image') {
             steps {
