@@ -1,41 +1,28 @@
 pipeline {
     agent any
 
-    environment {
-        IMAGE_NAME = "stopwatch-app"
-        CONTAINER_NAME = "stopwatch-container"
-    }
-
     stages {
 
-        stage('Clone Code') {
+        stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/rasmitha7/stopwatch-app.git'
+                checkout scm
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $IMAGE_NAME .'
-            }
-        }
-
-        stage('Stop Old Container') {
-            steps {
-                sh 'docker rm -f $CONTAINER_NAME || true'
+                script {
+                    sh 'docker build -t stopwatch-app .'
+                }
             }
         }
 
         stage('Run Container') {
             steps {
-                sh 'docker run -d -p 8086:80 --name $CONTAINER_NAME $IMAGE_NAME'
-            }
-        }
-
-        stage('Deploy to Kubernetes') {
-            steps {
-                sh 'kubectl apply -f deployment.yaml'
-                sh 'kubectl apply -f service.yaml'
+                script {
+                    sh 'docker rm -f stopwatch || true'
+                    sh 'docker run -d -p 8080:8080 --name stopwatch stopwatch-app'
+                }
             }
         }
     }
